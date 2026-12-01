@@ -1,0 +1,10 @@
+# The composition as the installer emits it: no values, so the upstream chart runs on its own
+# defaults. This is the only shape an installer-managed instance can have today, because
+# componentValues.cloudnative-pg is not declared in the installer's schema.
+---
+apiVersion: composition.krateo.io/v0-29-1
+kind: CloudnativePg
+metadata:
+  name: cloudnative-pg
+  namespace: krateo-system
+spec: {}
