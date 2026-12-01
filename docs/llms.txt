@@ -1,0 +1,24 @@
+# cloudnative-pg-blueprint
+
+Krateo blueprint wrapping the upstream cloudnative-pg Helm chart. Published to
+oci://ghcr.io/krateo-blueprints/charts/cloudnative-pg on the operators channel, and pinned as a
+component of the Krateo installer.
+
+## Shape
+- helm/cloudnative-pg/ holds the chart: Chart.yaml, values.yaml, values.schema.json. No templates.
+- The only dependency is upstream cloudnative-pg 0.29.1, from its own OCI registry.
+- values.schema.json has a CLOSED root declaring exactly two keys: global, and cloudnative-pg.
+- cloudnative-pg is an open object because helm validates this schema against coalesced values
+  that always include the subchart's defaults. A typed node would refuse the chart's own
+  defaults at install.
+
+## Versioning
+- The chart version is a LITERAL 0.29.1, equal to upstream, not the CHART_VERSION placeholder.
+- core-provider derives the served apiVersion from it: composition.krateo.io/v0-29-1, kind CloudnativePg.
+- Mirroring upstream keeps an installer pin change repo-only: no served-version move and no GVK
+  migration of live composition instances.
+- Release by tagging exactly 0.29.1, after lint has passed on the commit.
+
+## Configuration reachable from the installer
+- None today: componentValues.cloudnative-pg is not declared in the installer's schema, and that
+  object is closed, so no value can reach this chart from an Installer CR.
