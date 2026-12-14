@@ -7,7 +7,7 @@ type: application
 # so an installer pin change stays repo-only: a composition's served apiVersion
 # (composition.krateo.io/v<version>) does not move, and there is no GVK migration or apparent downgrade.
 version: CHART_VERSION
-appVersion: "1.30.1"
+appVersion: "1.30.2"
 icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
 home: https://github.com/krateo-blueprints/cloudnative-pg-blueprint
 # OPEN QUESTION for the first release, deliberately left visible rather than guessed. The
@@ -29,5 +29,5 @@ maintainers:
   - name: krateo
 dependencies:
   - name: cloudnative-pg
-    version: "0.29.1"
+    version: "0.29.2"
     repository: oci://ghcr.io/cloudnative-pg/charts
