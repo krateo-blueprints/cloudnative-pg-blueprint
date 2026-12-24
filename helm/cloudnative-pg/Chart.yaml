@@ -7,7 +7,7 @@ type: application
 # so an installer pin change stays repo-only: a composition's served apiVersion
 # (composition.krateo.io/v<version>) does not move, and there is no GVK migration or apparent downgrade.
 version: CHART_VERSION
-appVersion: "1.30.1"
+appVersion: "1.31.0"
 icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
 home: https://github.com/krateo-blueprints/cloudnative-pg-blueprint
 # OPEN QUESTION for the first release, deliberately left visible rather than guessed. The
@@ -15,7 +15,7 @@ home: https://github.com/krateo-blueprints/cloudnative-pg-blueprint
 # projects", and ingress-blueprint's wrappers do list both. But krateo-keycloak-realm's
 # Chart.yaml carries the opposite instruction, with a mechanism: "release tooling resolves the
 # chart version as a tag in each listed repository, so only this repository belongs here."
-# That bites precisely because this chart MIRRORS upstream's version: tag "0.29.1" will exist here
+# That bites precisely because this chart MIRRORS upstream's version: tag "0.30.0" will exist here
 # and does NOT exist in the upstream repository. Verify against publish-chart.yaml before the
 # first release; if the tooling resolves tags per source, drop the second entry.
 sources:
@@ -29,5 +29,5 @@ maintainers:
   - name: krateo
 dependencies:
   - name: cloudnative-pg
-    version: "0.29.1"
+    version: "0.30.0"
     repository: oci://ghcr.io/cloudnative-pg/charts

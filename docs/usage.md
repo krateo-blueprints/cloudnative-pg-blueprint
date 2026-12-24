@@ -20,7 +20,7 @@ core-provider. There is no standalone `helm install` path.
 ```yaml
 # the installer's component pin
 - name: cloudnative-pg
-  version: "0.29.1"
+  version: "0.30.0"
   repo: oci://ghcr.io/krateo-blueprints/charts
 ```
 
