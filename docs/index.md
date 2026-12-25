@@ -18,8 +18,8 @@ Wraps the upstream [`cloudnative-pg`](https://github.com/cloudnative-pg/charts) 
 |---|---|
 | published | `oci://ghcr.io/krateo-blueprints/charts/cloudnative-pg` |
 | channel | operators |
-| chart version | `0.29.1`, a literal mirroring upstream |
-| generated kind | `CloudnativePg`, served at `composition.krateo.io/v0-29-1` |
+| chart version | `0.30.0`, a literal mirroring upstream |
+| generated kind | `CloudnativePg`, served at `composition.krateo.io/v0-30-0` |
 
 It exists to publish this component from a registry Krateo controls. The upstream chart already ships a root `values.schema.json`, so unlike the `kyverno` blueprint it fixes no defect and changes nothing about the chart.
 

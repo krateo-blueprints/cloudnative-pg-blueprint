@@ -27,7 +27,7 @@ composition instance (CloudnativePg)
 helm release cloudnative-pg        <- this wrapper chart
     |
     v
-upstream cloudnative-pg 0.29.1          <- the single dependency, unmodified
+upstream cloudnative-pg 0.30.0          <- the single dependency, unmodified
 ```
 
 ## The two constraints that shaped this chart
@@ -38,7 +38,7 @@ core-provider's crdgen turns the same file into the CRD that validates what a us
 composition spec. One file, two audiences — which is why the root is closed while the subchart
 key must be open. See [configuration.md](configuration.md).
 
-**The served apiVersion derives from the chart version.** `composition.krateo.io/v0-29-1` comes from `0.29.1`.
+**The served apiVersion derives from the chart version.** `composition.krateo.io/v0-30-0` comes from `0.30.0`.
 So the chart mirrors upstream's version rather than carrying a Krateo line: any other number
 would move the served apiVersion and turn an installer pin change into a GVK migration of live
 composition instances. See [api.md](api.md).

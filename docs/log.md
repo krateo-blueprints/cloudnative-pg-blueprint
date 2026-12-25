@@ -12,6 +12,12 @@ timestamp: 2026-11-17T00:00:00+00:00
 ---
 # Log
 
+## 0.30.0
+
+Wraps upstream 0.30.0 (operator 1.31.0), the first published chart with the fix for GHSA-725c-v6f3-3fwv. The operator restarts
+every existing database once when it is upgraded. New databases that name no image get PostgreSQL 19.
+The package has a README of its own that says what stays after deleting it.
+
 ## 0.29.1 — initial
 
 Created 2026-11-17.

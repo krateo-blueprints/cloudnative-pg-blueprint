@@ -1,0 +1,15 @@
+{{- /*
+One operator per cluster. Krateo takes over definitions and webhooks that already exist, so without this check a second installation
+would work, share the databases with the first operator, and take the webhooks away from it when it is deleted.
+Any Deployment of the operator counts, wherever it came from. `helm template` sees no cluster: no check.
+*/ -}}
+{{- $me := printf "%s/%s" .Release.Namespace .Release.Name }}
+{{- range (lookup "apps/v1" "Deployment" "" "").items }}
+{{- if eq (index (.metadata.labels | default dict) "app.kubernetes.io/name" | default "") "cloudnative-pg" }}
+{{- $a := .metadata.annotations | default dict }}
+{{- $owner := printf "%s/%s" (index $a "meta.helm.sh/release-namespace" | default "unknown") (index $a "meta.helm.sh/release-name" | default "unknown") }}
+{{- if ne $owner $me }}
+{{- fail (printf "The CloudNativePG operator already runs in this cluster (Deployment %s in the namespace %s). One is enough for the whole cluster: use that one and delete this installation." .metadata.name .metadata.namespace) }}
+{{- end }}
+{{- end }}
+{{- end }}
