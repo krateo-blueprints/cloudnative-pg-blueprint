@@ -9,7 +9,7 @@ Any Deployment of the operator counts, wherever it came from. `helm template` se
 {{- $a := .metadata.annotations | default dict }}
 {{- $owner := printf "%s/%s" (index $a "meta.helm.sh/release-namespace" | default "unknown") (index $a "meta.helm.sh/release-name" | default "unknown") }}
 {{- if ne $owner $me }}
-{{- fail (printf "The CloudNativePG operator already runs in this cluster (Deployment %s in the namespace %s). One is enough for the whole cluster: use that one and delete this installation." .metadata.name .metadata.namespace) }}
+{{- fail "The CloudNativePG operator already runs in this cluster. One is enough for the whole cluster: use that one and delete this installation. Your platform team finds it with: kubectl get deployments --all-namespaces --selector app.kubernetes.io/name=cloudnative-pg" }}
 {{- end }}
 {{- end }}
 {{- end }}
