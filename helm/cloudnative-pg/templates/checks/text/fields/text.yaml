@@ -1,0 +1,75 @@
+{{- /*
+Text fields are checked, names of labels and annotations too. Everything under "cloudnative-pg" is forwarded to the upstream chart, also what the form doesn't list, so all of it is checked here.
+The lists follow how upstream cloudnative-pg 0.30.0 writes each value: read its templates again when that version changes.
+  $free    written as a block or in quotes: any text
+  $plain   a text inside a $free value that is also written without quotes
+  $inline  written behind other text on the same line, so it may begin with anything
+  $quoted  written between double quotes that the upstream chart adds
+  $run     run as a template by the upstream chart: only the forms in $allowed
+  $label   written as the name of a label
+The folder is this deep on purpose: Helm renders the deepest templates first, so the check comes before the upstream chart uses a value.
+*/ -}}
+{{- define "cloudnative-pg-blueprint.text" -}}
+{{- $freeAt := list "/global" "/additionalEnv" "/additionalVolumeMounts" "/additionalVolumes" "/affinity" "/commonAnnotations" "/config/data" "/containerSecurityContext"
+  "/imagePullSecrets" "/monitoring/grafanaDashboard/annotations" "/monitoring/grafanaDashboard/labels" "/monitoring/grafanaDashboard/sidecarLabelValue"
+  "/monitoring/podMonitorAdditionalLabels" "/monitoring/podMonitorMetricRelabelings" "/monitoring/podMonitorRelabelings"
+  "/monitoring/podMonitorTLSConfig" "/monitoringQueriesConfigMap/queries" "/nodeSelector" "/podAnnotations" "/podLabels" "/podSecurityContext"
+  "/rbac/annotations" "/resources" "/scratchData/emptyDir" "/service/ipFamilies" "/tolerations" "/topologySpreadConstraints" "/updateStrategy" }}
+{{- $plain := list "/config/data/WATCH_NAMESPACE" }}
+{{- $inline := list }}
+{{- $quoted := list "/image/repository" "/image/tag" "/monitoringQueriesConfigMap/name" }}
+{{- $label := list "/monitoring/grafanaDashboard/sidecarLabel" }}
+{{- $runAt := list "/additionalEnv" "/additionalVolumeMounts" "/additionalVolumes" "/monitoring/podMonitorTLSConfig" }}
+{{- $allowed := "\\{\\{ ?`\\{\\{[^`]*\\}\\}` ?\\}\\}|\\{\\{ ?\\.(Release\\.(Name|Namespace)|Chart\\.(Name|Version|AppVersion)) ?\\}\\}" }}
+{{- $free := or .free (has .path $freeAt) }}
+{{- if and (has .path $plain) (kindIs "string" .value) }}{{ $free = false }}{{ end }}
+{{- $run := or .run (has .path $runAt) }}
+{{- if kindIs "string" .value }}
+{{- $text := .value }}
+{{- if eq .path "/config/data/WATCH_NAMESPACE" }}
+{{- /* Upstream takes it apart at the commas and drops the space around each name. */}}
+{{- range splitList "," $text }}
+{{- include "cloudnative-pg-blueprint.text" (dict "path" "/namespace" "value" (trim .) "free" false "run" false) }}
+{{- end }}
+{{- $free = true }}
+{{- end }}
+{{- if $run }}
+{{- $text = regexReplaceAll $allowed $text "x" }}
+{{- if contains "{{" $text }}
+{{- fail "a text field has a template that is not supported here. Write the value itself" }}
+{{- end }}
+{{- end }}
+{{- if or .name (not $free) }}
+{{- if regexMatch "[\\x00-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]" $text }}
+{{- fail "a text field has a line break or another control character. Write it on one line" }}
+{{- end }}
+{{- end }}
+{{- if not $free }}
+{{- $closed := and (not (hasSuffix "nameoverride" (lower .path))) (regexMatch "^ *(\"([^\"\\\\]|\\\\.)*\"|'([^']|'')*') *$" $text) }}
+{{- if and (not $closed) (regexMatch ":( |$)" $text) }}
+{{- fail "a text field has a colon before a space or at its end. Write it without" }}
+{{- end }}
+{{- if and (not $closed) (not (has .path $inline)) (not (has (dir .path) $inline)) (regexMatch "^ *[\\[{&!|>\"']" $text) }}
+{{- fail "a text field begins with a character that has a special meaning. Write only the value itself, without quotation marks or brackets" }}
+{{- end }}
+{{- if and (has .path $quoted) (regexMatch "[\"\\\\]" $text) }}
+{{- fail "a text field has a quotation mark or a backslash. Write it without" }}
+{{- end }}
+{{- if and (has .path $label) (not (regexMatch "^[A-Za-z0-9./_-]*$" $text)) }}
+{{- fail "the name of a label may only have letters, digits and . / _ -" }}
+{{- end }}
+{{- end }}
+{{- else if kindIs "map" .value }}
+{{- $path := .path }}
+{{- range $key, $value := .value }}
+{{- include "cloudnative-pg-blueprint.text" (dict "path" (printf "%s/(name)" $path) "value" $key "free" $free "run" $run "name" true) }}
+{{- include "cloudnative-pg-blueprint.text" (dict "path" (printf "%s/%s" $path ($key | replace "/" "")) "value" $value "free" $free "run" $run) }}
+{{- end }}
+{{- else if kindIs "slice" .value }}
+{{- $path := .path }}
+{{- range .value }}
+{{- include "cloudnative-pg-blueprint.text" (dict "path" (printf "%s/-" $path) "value" . "free" $free "run" $run) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- include "cloudnative-pg-blueprint.text" (dict "path" "" "value" (index .Values "cloudnative-pg") "free" false "run" false) }}
