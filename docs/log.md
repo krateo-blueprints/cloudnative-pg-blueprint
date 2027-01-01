@@ -12,6 +12,12 @@ timestamp: 2026-11-17T00:00:00+00:00
 ---
 # Log
 
+## 0.30.1
+
+- Still upstream 0.30.0. Text fields are checked before anything is installed: a text that the vendor's chart can't take is refused, and the order's
+  status names the check.
+- The release accepts a higher patch version than upstream's, for a repair of our own like this one.
+
 ## 0.30.0
 
 Wraps upstream 0.30.0 (operator 1.31.0), the first published chart with the fix for GHSA-725c-v6f3-3fwv. The operator restarts
